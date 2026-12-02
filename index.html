@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>دفتر السيارة</title>
+<meta name="description" content="دفتر بسيط لمصروفات السيارة: الزيت، الصيانة، الفحص، والقطع المركّبة." />
+<meta name="theme-color" content="#0b0e13" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>" />
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#0b0e13; --panel:#141a22; --panel2:#1a222c; --line:#25313d;
+    --text:#e9eff6; --muted:#93a2b3; --accent:#3ddc97; --accent-dim:#10392b;
+    --late:#ff6b6b; --soon:#ffc14d; --radius:18px;
+  }
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
+  body{font-family:"Cairo","Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .app{max-width:720px;margin:0 auto;padding:18px 15px 50px}
+
+  header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .logo{width:44px;height:44px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:21px}
+  header h1{margin:0;font-size:18px;font-weight:700}
+  header p{margin:0;font-size:12.5px;color:var(--muted)}
+
+  nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;white-space:nowrap;display:flex;align-items:center;gap:7px;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 15px;cursor:pointer;transition:.15s}
+  nav button.on{background:var(--accent);border-color:var(--accent);color:#06231a;font-weight:700}
+
+  .page{display:none}
+  .page.on{display:block}
+
+  [hidden]{display:none!important}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px}
+  .stat span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+  .stat b{font-size:17px;font-weight:700;letter-spacing:-.2px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:13px}
+  .card h2{margin:0 0 12px;font-size:13.5px;font-weight:700;color:#c7d3df}
+
+  .rem{background:var(--panel);border:1px solid var(--line);border-right-width:3px;border-radius:14px;padding:12px 14px;margin-bottom:9px}
+  .rem-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .rem h3{margin:0;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+  .rem .big{font-size:15.5px;font-weight:700;margin:2px 0 1px}
+  .rem .sub{font-size:11.5px;color:var(--muted);line-height:1.55}
+  .badge{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--panel2);color:var(--muted);white-space:nowrap}
+  .tone-ok{border-right-color:var(--accent)}
+  .tone-soon{border-right-color:var(--soon)}
+  .tone-late{border-right-color:var(--late)}
+  .tone-ok .badge{background:#12352a;color:var(--accent)}
+  .tone-soon .badge{background:#3a2d10;color:var(--soon)}
+  .tone-late .badge{background:#3a1a1a;color:var(--late)}
+  .tone-ok .big{color:var(--accent)}
+  .tone-soon .big{color:var(--soon)}
+  .tone-late .big{color:var(--late)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px}
+  .chips button{font-family:inherit;font-size:12.5px;font-weight:600;color:#c9d4e0;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
+  .chips button.on{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+  label.full{grid-column:1/-1}
+  input,select{width:100%;margin-top:4px;font-family:inherit;font-size:14px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+  input:focus,select:focus{outline:none;border-color:var(--accent)}
+  input::placeholder{color:#5f6f80}
+  input[type="date"]{color-scheme:dark}
+
+  button.primary{width:100%;margin-top:14px;font-family:inherit;font-size:14.5px;font-weight:700;color:#06231a;background:var(--accent);border:none;border-radius:12px;padding:13px;cursor:pointer}
+  button.ghost{width:100%;margin-top:8px;font-family:inherit;font-size:13.5px;font-weight:600;color:#c9d4e0;background:transparent;border:1px solid var(--line);border-radius:12px;padding:11px;cursor:pointer}
+  button.ghost:hover{background:var(--panel2)}
+  button.danger{color:var(--late);border-color:#4a2626}
+
+  .item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:8px}
+  .item .t{font-size:13.5px;font-weight:700}
+  .item .s{font-size:11.5px;color:var(--muted);line-height:1.7}
+  .item .m{font-size:13px;font-weight:700;white-space:nowrap}
+  .item .end{display:flex;align-items:center;gap:6px}
+  .x{background:none;border:none;color:#6b7c8d;font-size:15px;padding:6px;cursor:pointer;border-radius:8px}
+  .x:hover{color:var(--late)}
+
+  .pill{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--muted)}
+  .pill.ok{color:var(--accent);background:#12352a}
+  .pill.soon{color:var(--soon);background:#3a2d10}
+  .pill.late{color:var(--late);background:#3a1a1a}
+
+  .empty{text-align:center;color:var(--muted);font-size:13px;padding:22px 8px}
+  .lbl{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+  .inv-row{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+  button.ghost.sm{width:auto;margin-top:0;font-size:12.5px;padding:8px 12px}
+  .thumb{width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:pointer;background:var(--panel2)}
+  .item .thumb{width:46px;height:46px;flex:0 0 auto}
+  .item{cursor:pointer}
+  .month{margin-bottom:16px}
+  .month-h{margin:0 0 8px;font-size:12px;font-weight:700;color:var(--muted)}
+  #sheet{position:fixed;inset:0;background:rgba(4,7,11,.74);z-index:70;display:flex;align-items:flex-end;justify-content:center}
+  .sheet{width:100%;max-width:720px;max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:16px 15px calc(18px + env(safe-area-inset-bottom))}
+  .sheet-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .sheet-top h3{margin:0;font-size:15.5px;font-weight:700}
+  @media (min-width:640px){#sheet{align-items:center;padding:20px}.sheet{border-radius:20px}}
+  #viewer{position:fixed;inset:0;background:rgba(4,7,11,.94);z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+  #viewer img{max-width:100%;max-height:80vh;border-radius:12px;border:1px solid var(--line)}
+  #viewer button{font-family:inherit;font-size:13.5px;font-weight:700;color:#06231a;background:var(--accent);border:none;border-radius:999px;padding:10px 24px;cursor:pointer}
+  footer{text-align:center;font-size:11px;color:#5f6f80;margin-top:18px}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,18px);background:#e9eff6;color:#0b0e13;font-size:13px;font-weight:700;padding:9px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:430px){
+    .stats{grid-template-columns:1fr 1fr}
+    .fields{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="logo">🚗</div>
+    <div>
+      <h1>دفتر السيارة</h1>
+      <p id="carLine">سيارتي</p>
+    </div>
+  </header>
+
+  <nav id="nav">
+    <button type="button" class="on" data-page="home">🏠 الرئيسية</button>
+    <button type="button" data-page="add">➕ تسجيل</button>
+    <button type="button" data-page="parts">🛡️ مشتريات الضمان</button>
+    <button type="button" data-page="log">🧾 السجل</button>
+    <button type="button" data-page="set">⚙️ الإعدادات</button>
+  </nav>
+
+  <!-- ============ home ============ -->
+  <section class="page on" data-page="home">
+    <div class="stats" id="stats"></div>
+    <div id="reminders"></div>
+    <div class="card" style="margin-top:14px">
+      <h2>آخر ما سجّلت</h2>
+      <div id="recent"></div>
+    </div>
+  </section>
+
+  <!-- ============ add record ============ -->
+  <section class="page" data-page="add">
+    <div class="card">
+      <h2>وش صار على السيارة؟</h2>
+      <div class="chips" id="typeChips"></div>
+      <div class="fields">
+        <label>التاريخ<input type="date" id="r-date" /></label>
+        <label id="odoField" class="full" hidden>العداد عند تغيير الزيت (كم)<input type="number" id="r-odo" inputmode="numeric" placeholder="84500" /></label>
+        <label>المبلغ<input type="number" id="r-cost" inputmode="decimal" placeholder="0" /></label>
+        <label>المحل / الورشة<input type="text" id="r-vendor" placeholder="اختياري" /></label>
+        <label class="full">ملاحظة<input type="text" id="r-note" placeholder="مثال: زيت 5W-30 مع فلتر" /></label>
+        <label id="wStartField" hidden>بداية الضمان<input type="date" id="r-wstart" /></label>
+        <label id="wEndField" hidden>نهاية الضمان<input type="date" id="r-wend" /></label>
+        <div id="invField" class="full" hidden>
+          <span class="lbl">صورة الفاتورة</span>
+          <div class="inv-row">
+            <button type="button" class="ghost sm" id="r-invBtn">📷 إضافة صورة</button>
+            <img id="r-invPrev" class="thumb" alt="صورة الفاتورة" hidden />
+            <button type="button" class="ghost sm danger" id="r-invClear" hidden>حذف الصورة</button>
+          </div>
+          <input type="file" id="r-invoice" accept="image/*" style="display:none" />
+        </div>
+      </div>
+      <button type="button" class="primary" id="addRec">حفظ</button>
+    </div>
+  </section>
+
+  <!-- ============ parts ============ -->
+  <section class="page" data-page="parts">
+    <div class="card">
+      <h2>قطعة ركّبتها</h2>
+      <div class="fields">
+        <label class="full">اسم القطعة<input type="text" id="p-name" placeholder="بطارية، إطارات، فلتر…" /></label>
+        <label>تاريخ التركيب<input type="date" id="p-install" /></label>
+        <label>التغيير القادم<input type="date" id="p-next" /></label>
+        <label>بداية الضمان<input type="date" id="p-wstart" /></label>
+        <label>نهاية الضمان<input type="date" id="p-warranty" /></label>
+        <label>المبلغ<input type="number" id="p-cost" inputmode="decimal" placeholder="0" /></label>
+        <div class="full">
+          <span class="lbl">صورة الفاتورة</span>
+          <div class="inv-row">
+            <button type="button" class="ghost sm" id="p-invBtn">📷 إضافة صورة</button>
+            <img id="p-invPrev" class="thumb" alt="صورة الفاتورة" hidden />
+            <button type="button" class="ghost sm danger" id="p-invClear" hidden>حذف الصورة</button>
+          </div>
+          <input type="file" id="p-invoice" accept="image/*" style="display:none" />
+        </div>
+      </div>
+      <button type="button" class="primary" id="addPart">حفظ القطعة</button>
+    </div>
+    <div id="partList"></div>
+  </section>
+
+  <!-- ============ log ============ -->
+  <section class="page" data-page="log">
+    <div class="chips" id="filterChips"></div>
+    <div id="logList"></div>
+  </section>
+
+  <!-- ============ settings ============ -->
+  <section class="page" data-page="set">
+    <div class="card">
+      <h2>بيانات السيارة</h2>
+      <div class="fields">
+        <label>اسم السيارة<input type="text" id="s-name" placeholder="كامري" /></label>
+        <label>الموديل<input type="text" id="s-model" placeholder="2019" /></label>
+        <label>رقم اللوحة<input type="text" id="s-plate" placeholder="أ ب ج 1234" /></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>مواعيد التذكير</h2>
+      <div class="fields">
+        <label>عداد السيارة الحالي (كم)<input type="number" id="s-odo" inputmode="numeric" /></label>
+        <label>الزيت كل (كم)<input type="number" id="s-oilkm" inputmode="numeric" /></label>
+        <label>الزيت كل (شهور)<input type="number" id="s-oilmonths" inputmode="numeric" /></label>
+        <label>الصيانة كل (شهور)<input type="number" id="s-maintmonths" inputmode="numeric" /></label>
+        <label>الفحص كل (شهور)<input type="number" id="s-inspectmonths" inputmode="numeric" /></label>
+        <label class="full">تاريخ الفحص القادم (اختياري)<input type="date" id="s-nextinsp" /></label>
+      </div>
+      <button type="button" class="primary" id="saveSet">حفظ الإعدادات</button>
+    </div>
+
+    <div class="card">
+      <h2>النسخ الاحتياطي</h2>
+      <button type="button" class="ghost" id="exportBtn" style="margin-top:0">تصدير نسخة</button>
+      <button type="button" class="ghost" id="importBtn">استيراد نسخة</button>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none" />
+      <button type="button" class="ghost danger" id="resetBtn">حذف كل البيانات</button>
+      <p class="sub" style="font-size:11.5px;color:var(--muted);margin:12px 0 0">كل شيء محفوظ على جهازك فقط.</p>
+    </div>
+  </section>
+
+  <footer>دفتر السيارة — بياناتك تبقى على جهازك</footer>
+</div>
+
+<div id="toast"></div>
+<div id="sheet" hidden>
+  <div class="sheet">
+    <div class="sheet-top">
+      <h3 id="sh-title">التفاصيل</h3>
+      <button type="button" class="x" id="sh-close">✕</button>
+    </div>
+    <div id="sh-body"></div>
+    <button type="button" class="primary" id="sh-save">حفظ التعديلات</button>
+    <button type="button" class="ghost danger" id="sh-del">حذف</button>
+  </div>
+</div>
+<div id="viewer" hidden><img id="viewerImg" alt="الفاتورة" /><button type="button" id="viewerClose">✕ إغلاق</button></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "car-tracker-v1";
+  var PAGE_KEY = "car-v2-page";
+
+  var TYPES = [
+    { id: "oil",        label: "زيت",       icon: "🛢️" },
+    { id: "service",    label: "صيانة",     icon: "🔧" },
+    { id: "inspection", label: "فحص",       icon: "📋" },
+    { id: "repair",     label: "إصلاح",     icon: "🛠️" },
+    { id: "parts",      label: "قطع غيار",  icon: "⚙️" },
+    { id: "fuel",       label: "وقود",      icon: "⛽" },
+    { id: "insurance",  label: "تأمين",     icon: "🛡️" },
+    { id: "other",      label: "أخرى",      icon: "🧾" }
+  ];
+
+  var DEFAULTS = {
+    car: { name: "سيارتي", model: "", plate: "" },
+    settings: { oilKm: 5000, oilMonths: 6, maintMonths: 6, inspectMonths: 12, currentOdo: 0, nextInspection: "", currency: "ر.س" },
+    records: [],
+    parts: []
+  };
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  var state = load();
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return clone(DEFAULTS);
+      var p = JSON.parse(raw) || {};
+      return {
+        car: Object.assign({}, DEFAULTS.car, p.car || {}),
+        settings: Object.assign({}, DEFAULTS.settings, p.settings || {}),
+        records: Array.isArray(p.records) ? p.records : [],
+        parts: Array.isArray(p.parts) ? p.parts : []
+      };
+    } catch (e) { return clone(DEFAULTS); }
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { toast("تعذّر الحفظ — يمكن الصور كبيرة"); }
+  }
+
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  /* ---------- helpers ---------- */
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function parseISO(s) {
+    if (!s) return null;
+    var d = new Date(s + "T00:00:00");
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function addMonths(iso, m) {
+    var d = parseISO(iso);
+    if (!d) return "";
+    var day = d.getDate();
+    d.setDate(1);
+    d.setMonth(d.getMonth() + Number(m || 0));
+    var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(day, last));
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function daysFromToday(iso) {
+    var d = parseISO(iso);
+    if (!d) return null;
+    return Math.round((d - parseISO(todayISO())) / 86400000);
+  }
+  function fmtDate(iso) {
+    var d = parseISO(iso);
+    if (!d) return "—";
+    try {
+      return d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "short", year: "numeric" });
+    } catch (e) { return iso; }
+  }
+  function fmtNum(n) { return (Number(n) || 0).toLocaleString("en-US"); }
+  function fmtMoney(n) { return fmtNum(n) + " " + state.settings.currency; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function typeOf(id) {
+    for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i];
+    return TYPES[TYPES.length - 1];
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function sorted() {
+    return state.records.slice().sort(function (a, b) {
+      if (a.date === b.date) return (b.created || 0) - (a.created || 0);
+      return a.date < b.date ? 1 : -1;
+    });
+  }
+  function lastOf(type) {
+    var list = sorted().filter(function (r) { return r.type === type; });
+    return list.length ? list[0] : null;
+  }
+  function currentOdo() {
+    var v = Number(state.settings.currentOdo) || 0;
+    state.records.forEach(function (r) {
+      var o = Number(r.odometer) || 0;
+      if (o > v) v = o;
+    });
+    return v;
+  }
+  function totalSpend() {
+    var t = state.records.reduce(function (s, r) { return s + (Number(r.cost) || 0); }, 0);
+    return state.parts.reduce(function (s, p) { return s + (Number(p.cost) || 0); }, t);
+  }
+  function monthSpend() {
+    var pre = todayISO().slice(0, 7);
+    var t = state.records.reduce(function (s, r) {
+      return (r.date || "").slice(0, 7) === pre ? s + (Number(r.cost) || 0) : s;
+    }, 0);
+    return state.parts.reduce(function (s, p) {
+      return (p.installDate || "").slice(0, 7) === pre ? s + (Number(p.cost) || 0) : s;
+    }, t);
+  }
+
+  /* ---------- statuses ---------- */
+  function dateStatus(due, extra, span) {
+    var days = daysFromToday(due);
+    if (days == null) return null;
+    var tone = days < 0 ? "late" : days <= 30 ? "soon" : "ok";
+    return {
+      tone: tone,
+      badge: tone === "late" ? "متأخر" : tone === "soon" ? "قريب" : "تمام",
+      big: days >= 0 ? "باقي " + days + " يوم" : "متأخر " + (-days) + " يوم",
+      sub: "الموعد " + fmtDate(due) + (extra ? " • " + extra : "")
+    };
+  }
+
+  function oilStatus() {
+    var s = state.settings, last = lastOf("oil");
+    if (!last) return { tone: "neutral", badge: "غير مسجّل", big: "سجّل تغيير الزيت", sub: "بنحسب لك الموعد القادم بعد أول تسجيل." };
+    var interval = Number(s.oilKm) || 5000;
+    var lastOdo = Number(last.odometer) || 0;
+    var remain = lastOdo + interval - currentOdo();
+    var due = addMonths(last.date, s.oilMonths);
+    var left = daysFromToday(due);
+    var tone = (remain <= 0 || (left != null && left < 0)) ? "late" : (remain <= 500 || (left != null && left <= 30)) ? "soon" : "ok";
+    return {
+      tone: tone,
+      badge: tone === "late" ? "متأخر" : tone === "soon" ? "قريب" : "تمام",
+      big: remain > 0 ? "باقي " + fmtNum(remain) + " كم" : "تجاوزت " + fmtNum(-remain) + " كم",
+      sub: "آخر تغيير " + fmtDate(last.date) + " • الموعد " + fmtDate(due)
+    };
+  }
+
+  function inspectionStatus() {
+    var s = state.settings, st = null;
+    if (s.nextInspection) {
+      st = dateStatus(s.nextInspection, "تاريخ مُدخل يدوياً");
+    } else {
+      var last = lastOf("inspection");
+      if (!last) return { tone: "neutral", badge: "غير مسجّل", big: "ما فيه فحص مسجّل", sub: "سجّل فحص أو اكتب تاريخه في الإعدادات." };
+      st = dateStatus(addMonths(last.date, s.inspectMonths), "آخر فحص " + fmtDate(last.date));
+    }
+    return st || { tone: "neutral", badge: "—", big: "—", sub: "" };
+  }
+
+  function serviceStatus() {
+    var last = lastOf("service");
+    if (!last) return { tone: "neutral", badge: "غير مسجّل", big: "ما فيه صيانة مسجّلة", sub: "سجّل أول صيانة دورية." };
+    var st = dateStatus(addMonths(last.date, state.settings.maintMonths), "آخر صيانة " + fmtDate(last.date));
+    return st || { tone: "neutral", badge: "—", big: "—", sub: "" };
+  }
+
+  /* ---------- render ---------- */
+  function renderHeader() {
+    var c = state.car;
+    var bits = [c.model, c.plate].filter(Boolean).join(" • ");
+    $("#carLine").textContent = (c.name || "سيارتي") + (bits ? " • " + bits : "");
+  }
+
+  function compressImage(file, cb) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 900;
+        var r = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement("canvas");
+        c.width = Math.round(img.width * r);
+        c.height = Math.round(img.height * r);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        try { cb(c.toDataURL("image/jpeg", 0.68)); } catch (e2) { cb(""); }
+      };
+      img.onerror = function () { cb(""); };
+      img.src = reader.result;
+    };
+    reader.onerror = function () { cb(""); };
+    reader.readAsDataURL(file);
+  }
+
+  function openViewer(url) {
+    if (!url) return;
+    $("#viewerImg").src = url;
+    $("#viewer").hidden = false;
+  }
+
+  var INV = {
+    r: { input: "#r-invoice", btn: "#r-invBtn", prev: "#r-invPrev", clear: "#r-invClear" },
+    p: { input: "#p-invoice", btn: "#p-invBtn", prev: "#p-invPrev", clear: "#p-invClear" },
+    s: { input: "#d-invoice", btn: "#d-invBtn", prev: "#d-invPrev", clear: "#d-invClear" }
+  };
+
+  function setInvPreview(which, url) {
+    var c = INV[which], img = $(c.prev), clr = $(c.clear);
+    if (!img || !clr) return;
+    if (url) { img.src = url; img.hidden = false; clr.hidden = false; }
+    else { img.removeAttribute("src"); img.hidden = true; clr.hidden = true; }
+  }
+
+  function clearInv(which) {
+    var c = INV[which], btn = $(c.btn);
+    invData[which] = "";
+    setInvPreview(which, "");
+    if (btn) btn.textContent = "📷 إضافة صورة";
+  }
+
+  function bindInvoice(which) {
+    var c = INV[which], input = $(c.input), btn = $(c.btn), prev = $(c.prev), clr = $(c.clear);
+    if (!input || !btn || !prev || !clr) return;
+    btn.onclick = function () { input.click(); };
+    input.onchange = function (e) {
+      var f = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!f) return;
+      toast("جاري تجهيز الصورة…");
+      compressImage(f, function (url) {
+        if (!url) return toast("تعذّر قراءة الصورة");
+        invData[which] = url;
+        setInvPreview(which, url);
+        var b = $(c.btn);
+        if (b) b.textContent = "📷 تغيير الصورة";
+        toast("تمت إضافة الصورة ✓");
+      });
+    };
+    clr.onclick = function () { clearInv(which); };
+    prev.onclick = function () { openViewer(invData[which] || prev.getAttribute("src") || ""); };
+  }
+
+  function renderStats() {
+    var rows = [
+      ["إجمالي المصروفات", fmtMoney(totalSpend())],
+      ["هذا الشهر", fmtMoney(monthSpend())]
+    ];
+    $("#stats").innerHTML = rows.map(function (r) {
+      return '<div class="stat"><span>' + r[0] + "</span><b>" + r[1] + "</b></div>";
+    }).join("");
+  }
+
+  function remCard(title, icon, st) {
+    return (
+      '<div class="rem tone-' + st.tone + '">' +
+        '<div class="rem-top"><h3>' + icon + " " + title + '</h3><span class="badge">' + st.badge + "</span></div>" +
+        '<div class="big">' + st.big + "</div>" +
+        '<div class="sub">' + st.sub + "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderReminders() {
+    $("#reminders").innerHTML =
+      remCard("تغيير الزيت", "🛢️", oilStatus()) +
+      remCard("الفحص الدوري", "📋", inspectionStatus()) +
+      remCard("الصيانة الدورية", "🔧", serviceStatus());
+  }
+
+  function recentList() {
+    var items = [];
+    state.records.forEach(function (r) {
+      var t = typeOf(r.type);
+      items.push({
+        kind: "rec", id: r.id, date: r.date || "", created: r.created || 0,
+        title: t.icon + " " + t.label, cost: r.cost, note: r.note || r.vendor || ""
+      });
+    });
+    state.parts.forEach(function (p) {
+      items.push({
+        kind: "part", id: p.id, date: p.installDate || "", created: p.created || 0,
+        title: "🧩 " + p.name, cost: p.cost, note: ""
+      });
+    });
+    items.sort(function (a, b) {
+      if (a.date === b.date) return b.created - a.created;
+      return a.date < b.date ? 1 : -1;
+    });
+    return items;
+  }
+
+  function renderRecent() {
+    var list = recentList().slice(0, 4);
+    if (!list.length) {
+      $("#recent").innerHTML = '<div class="empty">ما فيه شيء بعد — ابدأ من زر «تسجيل».</div>';
+      return;
+    }
+    $("#recent").innerHTML = list.map(function (it) {
+      return (
+        '<div class="item" data-open="' + it.kind + ":" + esc(it.id) + '"><div><div class="t">' + esc(it.title) + "</div>" +
+        '<div class="s">' + fmtDate(it.date) + (it.note ? " • " + esc(it.note) : "") + "</div></div>" +
+        '<div class="m">' + fmtMoney(it.cost) + "</div></div>"
+      );
+    }).join("");
+  }
+
+  function renderTypeChips() {
+    $("#typeChips").innerHTML = TYPES.map(function (t) {
+      return '<button type="button" data-type="' + t.id + '"' + (t.id === pickedType ? ' class="on"' : "") + ">" + t.icon + " " + t.label + "</button>";
+    }).join("");
+  }
+
+  function renderParts() {
+    var list = state.parts.slice().sort(function (a, b) {
+      var da = a.installDate || "", db = b.installDate || "";
+      if (da === db) return (b.created || 0) - (a.created || 0);
+      return da < db ? 1 : -1;
+    });
+    if (!list.length) {
+      $("#partList").innerHTML = '<div class="empty">ما فيه قطع مسجّلة.</div>';
+      return;
+    }
+    $("#partList").innerHTML = list.map(function (p) {
+      var sub = ["تركيب " + fmtDate(p.installDate)];
+      if (p.nextDate) {
+        var d = daysFromToday(p.nextDate);
+        var cls = d < 0 ? "late" : d <= 30 ? "soon" : "ok";
+        var txt = d < 0 ? "متأخر " + (-d) + " يوم" : "باقي " + d + " يوم";
+        sub.push("تغيير " + fmtDate(p.nextDate) + ' <span class="pill ' + cls + '">' + txt + "</span>");
+      }
+      if (p.warranty || p.warrantyStart) {
+        var w = p.warranty ? daysFromToday(p.warranty) : null;
+        var label = p.warrantyStart && p.warranty
+          ? "ضمان من " + fmtDate(p.warrantyStart) + " إلى " + fmtDate(p.warranty)
+          : p.warrantyStart ? "الضمان من " + fmtDate(p.warrantyStart) : "ضمان " + fmtDate(p.warranty);
+        sub.push(label + (w == null ? "" : ' <span class="pill ' + (w >= 0 ? "ok" : "late") + '">' + (w >= 0 ? "ساري" : "منتهي") + "</span>"));
+      }
+      return (
+        '<div class="item" data-id="' + esc(p.id) + '" data-open-part="' + esc(p.id) + '">' +
+          (p.invoice ? '<img class="thumb" alt="صورة الفاتورة" data-view-part="' + esc(p.id) + '" src="' + p.invoice + '">' : "") +
+          "<div><div class=\"t\">" + esc(p.name) + '</div><div class="s">' + sub.join("<br>") + "</div></div>" +
+          '<div class="end"><span class="m">' + (Number(p.cost) ? fmtMoney(p.cost) : "") + "</span>" +
+          '<button type="button" class="x" data-del-part="' + esc(p.id) + '">✕</button></div>' +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  function renderFilterChips() {
+    var html = '<button type="button" data-filter=""' + (logFilter === "" ? ' class="on"' : "") + ">الكل</button>";
+    html += TYPES.map(function (t) {
+      return '<button type="button" data-filter="' + t.id + '"' + (t.id === logFilter ? ' class="on"' : "") + ">" + t.icon + " " + t.label + "</button>";
+    }).join("");
+    $("#filterChips").innerHTML = html;
+  }
+
+  function monthLabel(iso) {
+    var d = parseISO(iso);
+    if (!d) return "بدون تاريخ";
+    try {
+      return d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { month: "long", year: "numeric" });
+    } catch (e) { return iso.slice(0, 7); }
+  }
+
+  function fallbackDate(iso, created) {
+    if (iso) return iso;
+    if (!created) return "";
+    var d = new Date(created);
+    return isNaN(d.getTime()) ? "" : d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+
+  function logItems() {
+    var items = [];
+    state.records.forEach(function (r) {
+      var t = typeOf(r.type);
+      var extra = [];
+      if (r.type === "oil" && Number(r.odometer)) extra.push(fmtNum(r.odometer) + " كم");
+      if (r.warrantyEnd) extra.push("ضمان إلى " + fmtDate(r.warrantyEnd));
+      if (r.vendor) extra.push(esc(r.vendor));
+      if (r.note) extra.push(esc(r.note));
+      items.push({
+        kind: "rec", type: r.type, id: r.id, date: fallbackDate(r.date, r.created), created: r.created || 0,
+        title: t.icon + " " + t.label, extra: extra, cost: r.cost, invoice: r.invoice
+      });
+    });
+    state.parts.forEach(function (p) {
+      var pdate = fallbackDate(p.installDate, p.created);
+      var extra = ["تركيب " + fmtDate(pdate)];
+      if (p.nextDate) extra.push("تغيير " + fmtDate(p.nextDate));
+      if (p.warranty) extra.push("ضمان إلى " + fmtDate(p.warranty));
+      else if (p.warrantyStart) extra.push("الضمان من " + fmtDate(p.warrantyStart));
+      items.push({
+        kind: "part", type: "parts", id: p.id, date: pdate, created: p.created || 0,
+        title: "🧩 " + p.name, extra: extra, cost: p.cost, invoice: p.invoice
+      });
+    });
+    items.sort(function (a, b) {
+      if (a.date === b.date) return b.created - a.created;
+      if (!a.date) return 1;
+      if (!b.date) return -1;
+      return a.date < b.date ? 1 : -1;
+    });
+    if (logFilter) items = items.filter(function (it) { return it.type === logFilter; });
+    return items;
+  }
+
+  function logItemHtml(it) {
+    var open = it.kind === "part" ? "data-open-part" : "data-open-rec";
+    var view = it.kind === "part" ? "data-view-part" : "data-view-rec";
+    var del = it.kind === "part" ? "data-del-part" : "data-del-rec";
+    return (
+      '<div class="item" data-id="' + esc(it.id) + '" ' + open + '="' + esc(it.id) + '">' +
+        (it.invoice ? '<img class="thumb" alt="صورة الفاتورة" ' + view + '="' + esc(it.id) + '" src="' + it.invoice + '">' : "") +
+        '<div><div class="t">' + esc(it.title) + "</div>" +
+        '<div class="s">' + fmtDate(it.date) + (it.extra.length ? " • " + it.extra.join(" • ") : "") + "</div></div>" +
+        '<div class="end"><span class="m">' + (Number(it.cost) ? fmtMoney(it.cost) : "") + "</span>" +
+        '<button type="button" class="x" ' + del + '="' + esc(it.id) + '">✕</button></div>' +
+      "</div>"
+    );
+  }
+
+  function renderLog() {
+    var items = logItems();
+    if (!items.length) {
+      $("#logList").innerHTML = '<div class="empty">ما فيه شيء مسجّل.</div>';
+      return;
+    }
+    var groups = [];
+    items.forEach(function (it) {
+      var key = it.date ? it.date.slice(0, 7) : "";
+      var g = groups[groups.length - 1];
+      if (!g || g.key !== key) {
+        g = { key: key, label: it.date ? monthLabel(it.date) : "بدون تاريخ", items: [] };
+        groups.push(g);
+      }
+      g.items.push(it);
+    });
+    $("#logList").innerHTML = groups.map(function (g) {
+      return (
+        '<div class="month">' +
+          '<h3 class="month-h">' + esc(g.label) + "</h3>" +
+          g.items.map(logItemHtml).join("") +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  /* ---------- details sheet ---------- */
+  var sheet = null;
+
+  function findRec(id) { return state.records.filter(function (r) { return r.id === id; })[0] || null; }
+  function findPart(id) { return state.parts.filter(function (p) { return p.id === id; })[0] || null; }
+
+  function fld(label, type, id, val, full) {
+    return '<label' + (full ? ' class="full"' : "") + ">" + label +
+      '<input type="' + type + '" id="' + id + '" value="' + esc(val == null ? "" : val) + '"' +
+      (type === "number" ? ' inputmode="decimal"' : "") + " /></label>";
+  }
+
+  function invBlock() {
+    return '<div class="full"><span class="lbl">صورة الفاتورة</span><div class="inv-row">' +
+      '<button type="button" class="ghost sm" id="d-invBtn">📷 ' + (invData.s ? "تغيير الصورة" : "إضافة صورة") + "</button>" +
+      '<img id="d-invPrev" class="thumb" alt="صورة الفاتورة" hidden />' +
+      '<button type="button" class="ghost sm danger" id="d-invClear" hidden>حذف الصورة</button>' +
+      '</div><input type="file" id="d-invoice" accept="image/*" style="display:none" /></div>';
+  }
+
+  function openSheet(kind, id) {
+    sheet = { kind: kind, id: id };
+    renderSheet();
+    $("#sheet").hidden = false;
+  }
+
+  function closeSheet() {
+    sheet = null;
+    $("#sheet").hidden = true;
+  }
+
+  function renderSheet() {
+    if (!sheet) return;
+    var rec = sheet.kind === "rec" ? findRec(sheet.id) : null;
+    var part = sheet.kind === "part" ? findPart(sheet.id) : null;
+    var item = rec || part;
+    if (!item) { closeSheet(); return; }
+    invData.s = item.invoice || "";
+    var noWar = rec ? !!NO_WARRANTY[rec.type] : false;
+    $("#sh-title").textContent = rec ? typeOf(rec.type).icon + " " + typeOf(rec.type).label : "🧩 " + part.name;
+    var h = '<div class="fields">';
+    if (rec) {
+      h += '<label class="full">النوع<select id="d-type">' + TYPES.map(function (t) {
+        return '<option value="' + t.id + '"' + (t.id === rec.type ? " selected" : "") + ">" + t.icon + " " + t.label + "</option>";
+      }).join("") + "</select></label>";
+      h += fld("التاريخ", "date", "d-date", rec.date);
+      h += fld("المبلغ (" + state.settings.currency + ")", "number", "d-cost", rec.cost);
+      h += fld("المحل / الورشة", "text", "d-vendor", rec.vendor, true);
+      h += fld("ملاحظة", "text", "d-note", rec.note, true);
+    } else {
+      h += fld("اسم القطعة", "text", "d-name", part.name, true);
+      h += fld("تاريخ التركيب", "date", "d-install", part.installDate);
+      h += fld("التغيير القادم", "date", "d-next", part.nextDate);
+      h += fld("المبلغ (" + state.settings.currency + ")", "number", "d-cost", part.cost);
+    }
+    if (!noWar) {
+      h += fld("بداية الضمان", "date", "d-wstart", rec ? rec.warrantyStart : part.warrantyStart);
+      h += fld("نهاية الضمان", "date", "d-wend", rec ? rec.warrantyEnd : part.warranty);
+      h += invBlock();
+    }
+    h += "</div>";
+    $("#sh-body").innerHTML = h;
+
+    if (!noWar) { bindInvoice("s"); setInvPreview("s", invData.s); }
+
+    var sel = $("#d-type");
+    if (sel) sel.onchange = function () {
+      var r = findRec(sheet.id);
+      if (!r) return;
+      collectSheet(r, null);
+      r.type = sel.value;
+      if (NO_WARRANTY[r.type]) { r.warrantyStart = ""; r.warrantyEnd = ""; r.invoice = ""; invData.s = ""; }
+      save();
+      renderAll();
+      renderSheet();
+      toast("تم تغيير النوع ✓");
+    };
+  }
+
+  function collectSheet(rec, part) {
+    if (rec) {
+      rec.date = $("#d-date").value || rec.date;
+      rec.cost = Number($("#d-cost").value) || 0;
+      rec.vendor = $("#d-vendor").value.trim();
+      rec.note = $("#d-note").value.trim();
+      if (!NO_WARRANTY[rec.type]) {
+        rec.warrantyStart = $("#d-wstart").value || "";
+        rec.warrantyEnd = $("#d-wend").value || "";
+        rec.invoice = invData.s || "";
+      }
+    } else if (part) {
+      part.name = $("#d-name").value.trim() || part.name;
+      part.installDate = $("#d-install").value || part.installDate;
+      part.nextDate = $("#d-next").value || "";
+      part.cost = Number($("#d-cost").value) || 0;
+      part.warrantyStart = $("#d-wstart").value || "";
+      part.warranty = $("#d-wend").value || "";
+      part.invoice = invData.s || "";
+    }
+  }
+
+  function saveSheet() {
+    if (!sheet) return;
+    var rec = sheet.kind === "rec" ? findRec(sheet.id) : null;
+    var part = sheet.kind === "part" ? findPart(sheet.id) : null;
+    collectSheet(rec, part);
+    save();
+    renderAll();
+    closeSheet();
+    toast("تم حفظ التعديلات ✓");
+  }
+
+  function deleteSheet() {
+    if (!sheet) return;
+    if (!confirm("حذف هذا السجل؟")) return;
+    if (sheet.kind === "rec") state.records = state.records.filter(function (r) { return r.id !== sheet.id; });
+    else state.parts = state.parts.filter(function (p) { return p.id !== sheet.id; });
+    save();
+    renderAll();
+    closeSheet();
+    toast("تم الحذف");
+  }
+
+  function renderSettings() {
+    $("#s-name").value = state.car.name || "";
+    $("#s-model").value = state.car.model || "";
+    $("#s-plate").value = state.car.plate || "";
+    $("#s-odo").value = state.settings.currentOdo || 0;
+    $("#s-oilkm").value = state.settings.oilKm;
+    $("#s-oilmonths").value = state.settings.oilMonths;
+    $("#s-maintmonths").value = state.settings.maintMonths;
+    $("#s-inspectmonths").value = state.settings.inspectMonths;
+    $("#s-nextinsp").value = state.settings.nextInspection || "";
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderStats();
+    renderReminders();
+    renderRecent();
+    renderParts();
+    renderLog();
+    renderSettings();
+  }
+
+  /* ---------- toast ---------- */
+  var toastTimer;
+  function toast(msg) {
+    var el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("on"); }, 2200);
+  }
+
+  /* ---------- pages ---------- */
+  function showPage(name) {
+    var pages = $$(".page");
+    for (var i = 0; i < pages.length; i++) {
+      pages[i].classList.toggle("on", pages[i].getAttribute("data-page") === name);
+    }
+    $$("#nav button").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-page") === name);
+    });
+    try { localStorage.setItem(PAGE_KEY, name); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- state of the form ---------- */
+  var pickedType = "oil";
+  var logFilter = "";
+  var invData = { r: "", p: "", s: "" };
+  var NO_WARRANTY = { oil: 1, fuel: 1, inspection: 1 };
+
+  function syncWarrantyFields() {
+    var off = !!NO_WARRANTY[pickedType];
+    ["#wStartField", "#wEndField", "#invField"].forEach(function (s) {
+      var el = $(s);
+      if (el) el.hidden = off;
+    });
+    if (off) {
+      $("#r-wstart").value = "";
+      $("#r-wend").value = "";
+      clearInv("r");
+    }
+  }
+
+  function syncOdoField() {
+    var el = $("#odoField");
+    if (el) el.hidden = pickedType !== "oil";
+  }
+
+  /* ---------- events ---------- */
+  $("#nav").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-page]");
+    if (b) showPage(b.getAttribute("data-page"));
+  });
+
+  $("#typeChips").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-type]");
+    if (!b) return;
+    pickedType = b.getAttribute("data-type");
+    renderTypeChips();
+    syncOdoField();
+    syncWarrantyFields();
+  });
+
+  $("#addRec").addEventListener("click", function () {
+    var costVal = $("#r-cost").value;
+    if (costVal === "") return toast("اكتب المبلغ");
+    var rec = {
+      id: uid(),
+      type: pickedType,
+      date: $("#r-date").value || todayISO(),
+      odometer: pickedType === "oil" ? (Number($("#r-odo").value) || 0) : 0,
+      cost: Number(costVal) || 0,
+      vendor: $("#r-vendor").value.trim(),
+      note: $("#r-note").value.trim(),
+      warrantyStart: NO_WARRANTY[pickedType] ? "" : ($("#r-wstart").value || ""),
+      warrantyEnd: NO_WARRANTY[pickedType] ? "" : ($("#r-wend").value || ""),
+      invoice: NO_WARRANTY[pickedType] ? "" : invData.r,
+      created: Date.now()
+    };
+    state.records.push(rec);
+    if (rec.odometer > (Number(state.settings.currentOdo) || 0)) state.settings.currentOdo = rec.odometer;
+    save();
+    renderAll();
+    $("#r-cost").value = "";
+    $("#r-vendor").value = "";
+    $("#r-note").value = "";
+    $("#r-wstart").value = "";
+    $("#r-wend").value = "";
+    clearInv("r");
+    toast("تم الحفظ ✓");
+    showPage("home");
+  });
+
+  $("#addPart").addEventListener("click", function () {
+    var name = $("#p-name").value.trim();
+    if (!name) return toast("اكتب اسم القطعة");
+    state.parts.push({
+      id: uid(),
+      name: name,
+      installDate: $("#p-install").value || todayISO(),
+      nextDate: $("#p-next").value || "",
+      warrantyStart: $("#p-wstart").value || "",
+      warranty: $("#p-warranty").value || "",
+      invoice: invData.p,
+      cost: Number($("#p-cost").value) || 0,
+      created: Date.now()
+    });
+    save();
+    renderAll();
+    ["#p-name", "#p-next", "#p-wstart", "#p-warranty", "#p-cost"].forEach(function (s) { $(s).value = ""; });
+    clearInv("p");
+    $("#p-install").value = todayISO();
+    toast("تم حفظ القطعة ✓");
+  });
+
+  $("#partList").addEventListener("click", function (e) {
+    var v = e.target.closest("[data-view-part]");
+    if (v) {
+      var pid = v.getAttribute("data-view-part");
+      var pfound = state.parts.filter(function (p) { return p.id === pid; })[0];
+      return openViewer(pfound && pfound.invoice);
+    }
+    var b = e.target.closest("[data-del-part]");
+    if (b) {
+      if (!confirm("حذف القطعة؟")) return;
+      var id = b.getAttribute("data-del-part");
+      state.parts = state.parts.filter(function (p) { return p.id !== id; });
+      save();
+      renderAll();
+      toast("تم الحذف");
+      return;
+    }
+    var o = e.target.closest("[data-open-part]");
+    if (o) openSheet("part", o.getAttribute("data-open-part"));
+  });
+
+  $("#filterChips").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-filter]");
+    if (!b) return;
+    logFilter = b.getAttribute("data-filter");
+    renderFilterChips();
+    renderLog();
+  });
+
+  $("#logList").addEventListener("click", function (e) {
+    var v = e.target.closest("[data-view-rec],[data-view-part]");
+    if (v) {
+      var isPart = v.hasAttribute("data-view-part");
+      var vid = v.getAttribute(isPart ? "data-view-part" : "data-view-rec");
+      var found = isPart ? findPart(vid) : findRec(vid);
+      return openViewer(found && found.invoice);
+    }
+    var b = e.target.closest("[data-del-rec],[data-del-part]");
+    if (b) {
+      var delPart = b.hasAttribute("data-del-part");
+      if (!confirm(delPart ? "حذف مشترى الضمان؟" : "حذف العملية؟")) return;
+      var id = b.getAttribute(delPart ? "data-del-part" : "data-del-rec");
+      if (delPart) state.parts = state.parts.filter(function (p) { return p.id !== id; });
+      else state.records = state.records.filter(function (r) { return r.id !== id; });
+      save();
+      renderAll();
+      toast("تم الحذف");
+      return;
+    }
+    var o = e.target.closest("[data-open-rec],[data-open-part]");
+    if (o) {
+      var openPart = o.hasAttribute("data-open-part");
+      openSheet(openPart ? "part" : "rec", o.getAttribute(openPart ? "data-open-part" : "data-open-rec"));
+    }
+  });
+
+  $("#recent").addEventListener("click", function (e) {
+    var o = e.target.closest("[data-open]");
+    if (!o) return;
+    var bits = o.getAttribute("data-open").split(":");
+    openSheet(bits[0], bits[1]);
+  });
+
+  $("#saveSet").addEventListener("click", function () {
+    state.car.name = $("#s-name").value.trim() || "سيارتي";
+    state.car.model = $("#s-model").value.trim();
+    state.car.plate = $("#s-plate").value.trim();
+    state.settings.currentOdo = Number($("#s-odo").value) || 0;
+    state.settings.oilKm = Number($("#s-oilkm").value) || 5000;
+    state.settings.oilMonths = Number($("#s-oilmonths").value) || 6;
+    state.settings.maintMonths = Number($("#s-maintmonths").value) || 6;
+    state.settings.inspectMonths = Number($("#s-inspectmonths").value) || 12;
+    state.settings.nextInspection = $("#s-nextinsp").value || "";
+    save();
+    renderAll();
+    toast("تم حفظ الإعدادات ✓");
+  });
+
+  $("#exportBtn").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "car-backup-" + todayISO() + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast("تم التصدير");
+  });
+
+  $("#importBtn").addEventListener("click", function () { $("#importFile").click(); });
+
+  $("#importFile").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var p = JSON.parse(reader.result);
+        if (!p || typeof p !== "object") throw new Error("bad");
+        if (!confirm("استبدال البيانات الحالية بالنسخة المستوردة؟")) return;
+        state = {
+          car: Object.assign({}, DEFAULTS.car, p.car || {}),
+          settings: Object.assign({}, DEFAULTS.settings, p.settings || {}),
+          records: Array.isArray(p.records) ? p.records : [],
+          parts: Array.isArray(p.parts) ? p.parts : []
+        };
+        save();
+        renderAll();
+        toast("تم الاستيراد ✓");
+      } catch (err) { toast("الملف غير صالح"); }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  $("#resetBtn").addEventListener("click", function () {
+    if (!confirm("سيتم حذف كل البيانات. متابعة؟")) return;
+    state = clone(DEFAULTS);
+    save();
+    renderAll();
+    toast("تم حذف كل البيانات");
+  });
+
+  /* ---------- init ---------- */
+  $("#r-date").value = todayISO();
+  $("#p-install").value = todayISO();
+  renderTypeChips();
+  syncOdoField();
+  syncWarrantyFields();
+  bindInvoice("r");
+  bindInvoice("p");
+  $("#sh-save").addEventListener("click", saveSheet);
+  $("#sh-del").addEventListener("click", deleteSheet);
+  $("#sh-close").addEventListener("click", closeSheet);
+  $("#sheet").addEventListener("click", function (e) { if (e.target.id === "sheet") closeSheet(); });
+
+  $("#viewerClose").addEventListener("click", function () { $("#viewer").hidden = true; });
+  $("#viewer").addEventListener("click", function (e) { if (e.target.id === "viewer") $("#viewer").hidden = true; });
+  renderFilterChips();
+  renderAll();
+  var startPage = "home";
+  try { startPage = localStorage.getItem(PAGE_KEY) || "home"; } catch (e) {}
+  showPage(startPage);
+})();
+</script>
+</body>
+</html>
